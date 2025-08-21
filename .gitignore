@@ -1,0 +1,11 @@
+backend/node_modules
+backend/.env
+
+blockchain/node_modules
+blockchain/artifacts
+blockchain/cache
+blockchain/.vscode
+blockchain/.env
+blockchain/ganache-db
+
+.vscode

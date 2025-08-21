@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Registration</title>
+    <style>
+        @import url(style_regis.css);
+    </style>
+</head>
+<body>
+    <h1>Doctor Registration</h1>
+    <form name="registrasi">
+        <fieldset>
+            <legend>Registration</legend>
+            <div id="error-msg" class="error"></div>
+            <div id="success-msg" class="success"></div>
+            <div id="loading-msg" class="loading">Registering doctor...</div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="wallet_address">Wallet Public Address</label>
+                    <input type="text" name="wallet_address" id="wallet_address">
+                </div>
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" name="name" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="date_of_birth">Date of Birth</label>
+                    <input type="date" name="date_of_birth" id="date_of_birth" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" name="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="text" name="phone" id="phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="gender">Gender</label>
+                    <select name="gender" id="gender">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="license_number">License Number</label>
+                    <input type="text" name="license_number" id="license_number" required>
+                </div>
+                <div class="form-group">
+                    <label for="blood_type">Blood Group</label>
+                    <select name="blood_type" id="blood_type">
+                        <option value="o">O</option>
+                        <option value="ab">AB</option>
+                        <option value="a">A</option>
+                        <option value="b">B</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="specialization">Specialization</label>
+                    <select name="specialization" id="specialization" required>
+                        <option value="dermatology">Dermatology</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <select name="department" id="department" required>
+                        <option value="consultancy">Consultancy</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" name="password" id="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="con_pass">Confirm Password</label>
+                    <input type="password" name="con_pass" id="con_pass" required>
+                </div>
+            </div>
+            <div class="button-container">
+                <input class="hijau" type="submit" value="Register">
+                <a href="../register_screen.html"><input class="hijau" type="button" value="Close"></a>
+            </div>
+        </fieldset>
+    </form>
+    
+    <script>
+        const API_BASE_URL = 'http://localhost:3000/api';
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('error-msg');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            document.getElementById('success-msg').style.display = 'none';
+        }
+        
+        function showSuccess(message) {
+            const successDiv = document.getElementById('success-msg');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            document.getElementById('error-msg').style.display = 'none';
+        }
+        
+        function showLoading(show = true) {
+            document.getElementById('loading-msg').style.display = show ? 'block' : 'none';
+        }
+        
+        function validateForm(data) {
+            if (!data.name.trim() || !data.email.trim() || !data.phone.trim() || !data.password || !data.license_number || !data.specialization || !data.department) {
+                showError('Semua kolom bertanda * harus diisi!');
+                return false;
+            }
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(data.email)) {
+                showError('Masukkan alamat email yang valid.');
+                return false;
+            }
+            if (data.password.length < 6) {
+                showError('Sandi harus minimal 6 karakter.');
+                return false;
+            }
+            if (data.password !== data.con_pass) {
+                showError('Konfirmasi sandi tidak cocok.');
+                return false;
+            }
+            return true;
+        }
+        
+        document.registrasi.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            
+            document.getElementById('error-msg').style.display = 'none';
+            document.getElementById('success-msg').style.display = 'none';
+            
+            const data = {
+                wallet_address: document.getElementById("wallet_address").value.trim(),
+                name: document.getElementById("name").value.trim(),
+                date_of_birth: document.getElementById("date_of_birth").value,
+                email: document.getElementById("email").value.trim(),
+                phone: document.getElementById("phone").value.trim(),
+                gender: document.getElementById("gender").value,
+                license_number: document.getElementById("license_number").value.trim(),
+                blood_type: document.getElementById("blood_type").value,
+                specialization: document.getElementById("specialization").value,
+                department: document.getElementById("department").value,
+                password: document.getElementById("password").value,
+                con_pass: document.getElementById("con_pass").value
+            };
+            
+            if (!validateForm(data)) {
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/doctor`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                showLoading(false);
+                
+                if (response.ok) {
+                    showSuccess('Pendaftaran dokter berhasil! Mengarahkan ke halaman login...');
+                    setTimeout(() => {
+                        window.location.href = "doctor_login.html";
+                    }, 2000);
+                } else {
+                    showError(result.error || 'Pendaftaran gagal!');
+                }
+                
+            } catch (error) {
+                showLoading(false);
+                console.error('Pendaftaran error:', error);
+                showError('Error jaringan. Mohon periksa koneksi Anda.');
+            }
+        });
+    </script>
+</body>
+</html>

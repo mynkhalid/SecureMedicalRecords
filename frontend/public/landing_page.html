@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Electronic Health Records</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-image: linear-gradient(180deg, #415A80 0%, #AEE5D1 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: rgba(65, 90, 128, 0.9);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #AEE5D1;
+        }
+
+        .logo::before {
+            content: "⚡";
+            margin-right: 0.5rem;
+            font-size: 2rem;
+        }
+
+        .nav-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: white;
+            margin-left: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            background: rgba(174, 229, 209, 0.2);
+            color: #AEE5D1;
+        }
+
+        /* Main Content */
+        main {
+            padding: 4rem 0;
+        }
+
+        .hero-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+            min-height: 70vh;
+        }
+
+        .hero-image {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(45deg, #415A80, #5a7ba0, #4a6b92);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-placeholder::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23415A80"/><circle cx="20" cy="20" r="5" fill="%23AEE5D1" opacity="0.3"/><circle cx="80" cy="30" r="3" fill="%23ffffff" opacity="0.4"/><circle cx="60" cy="70" r="4" fill="%23AEE5D1" opacity="0.5"/><rect x="10" y="60" width="30" height="20" fill="%23ffffff" opacity="0.1" rx="5"/><rect x="60" y="10" width="25" height="15" fill="%23AEE5D1" opacity="0.2" rx="3"/></svg>') center/cover;
+        }
+
+        .image-placeholder .placeholder-text {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            text-align: center;
+            z-index: 2;
+            position: relative;
+        }
+
+        .hero-content {
+            padding: 2rem;
+            background: rgba(65, 90, 128, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-content p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #e2e8f0;
+            text-align: justify;
+            margin-bottom: 2rem;
+        }
+
+        .highlight {
+            color: #AEE5D1;
+            font-weight: 600;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .tech-item {
+            background: rgba(174, 229, 209, 0.2);
+            border: 1px solid rgba(174, 229, 209, 0.5);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            color: #AEE5D1;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-section {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .nav-links a {
+                padding: 0.5rem;
+                font-size: 0.9rem;
+            }
+
+            .nav-title {
+                font-size: 1.4rem;
+                margin-left: 1rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .hero-content {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-title {
+                display: none;
+            }
+
+            .hero-content p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div style="display: flex; align-items: center;">
+                    <div class="logo">SECURA</div>
+                    <h1 class="nav-title">Secure Medical Records</h1>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="register_screen.html">Register</a></li>
+                    <li><a href="login_screen.html">Login</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <section class="hero-section">
+                <div class="hero-image">
+                    <div class="image-placeholder">
+                        <div class="placeholder-text">
+                            Healthcare Technology<br>
+                            Illustration
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="hero-content">
+                    <p>
+                        The <span class="highlight">Secure Electronic Health Records App</span> is 
+                        revolutionizing EHR management by leveraging blockchain technology. Utilizing key 
+                        components such as <span class="highlight">blockchain</span> for secure and 
+                        transparent data storage, <span class="highlight">Ganache</span> for rapid 
+                        development, <span class="highlight">Metamask</span> for seamless blockchain 
+                        interaction, and <span class="highlight">IPFS desktop</span> for 
+                        decentralized file storage, It ensures enhanced security, improved accessibility, 
+                        data interoperability, and trust.
+                    </p>
+                    
+                    <p>
+                        By adopting this innovative approach, It aims to transform healthcare data management, leading 
+                        to better patient outcomes and improved healthcare delivery.
+                    </p>
+
+                    <div class="tech-stack">
+                        <div class="tech-item">Blockchain</div>
+                        <div class="tech-item">Ganache</div>
+                        <div class="tech-item">Metamask</div>
+                        <div class="tech-item">IPFS</div>
+                        <div class="tech-item">Smart Contracts</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

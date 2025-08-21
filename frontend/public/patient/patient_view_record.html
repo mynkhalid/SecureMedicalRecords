@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECURA - Record Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #2c3e50;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Styles */
+        .header {
+            background: #1a252f;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .nav-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #fff;
+            margin: 0;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid #fff;
+            color: #fff;
+            padding: .5rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all .3s;
+            text-decoration: none;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,.1);
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            padding: 4rem 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .content-wrapper {
+            max-width: 1200px;
+            width: 100%;
+            padding: 0 2rem;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .records-summary {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: block;
+            text-align: center;
+            margin: 4rem 0;
+        }
+
+        .empty-state.hidden {
+            display: none;
+        }
+
+        .empty-message {
+            font-size: 1.2rem;
+            color: #ccc;
+            margin: 2rem 0;
+        }
+
+        .upload-link {
+            color: #20B2AA;
+            text-decoration: underline;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .upload-link:hover {
+            color: #1a9999;
+        }
+
+        /* Records List */
+        .records-section {
+            display: none;
+            margin-bottom: 3rem;
+        }
+
+        .records-section.show {
+            display: block;
+        }
+
+        .records-list {
+            max-width: 800px;
+            margin: 0 auto 3rem auto;
+        }
+
+        .record-item {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .record-item:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+
+        .record-info {
+            text-align: left;
+            flex: 1;
+        }
+
+        .record-number {
+            color: #ffd700;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .record-details {
+            color: #ccc;
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .record-date {
+            color: #ffd700;
+            font-size: 0.8rem;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            background: #20B2AA;
+            border: none;
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #1a9999;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.delete {
+            background: #e74c3c;
+        }
+
+        .action-btn.delete:hover {
+            background: #c0392b;
+        }
+
+        /* Control Buttons */
+        .controls {
+            text-align: center;
+            margin: 2rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .control-btn {
+            background: #20B2AA;
+            border: none;
+            color: #fff;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: #1a9999;
+            transform: translateY(-2px);
+        }
+
+        .control-btn.secondary {
+            background: #e74c3c;
+        }
+
+        .control-btn.secondary:hover {
+            background: #c0392b;
+        }
+
+        /* Search functionality */
+        .search-container {
+            max-width: 400px;
+            margin: 0 auto 2rem auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #20B2AA;
+            box-shadow: 0 0 0 2px rgba(32, 178, 170, 0.2);
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a252f;
+            padding: 2rem 0;
+            margin-top: auto;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-section {
+            text-align: left;
+        }
+
+        .footer-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+
+        .footer-text {
+            font-size: 0.9rem;
+            color: #ccc;
+            margin: 0.5rem 0;
+        }
+
+        .footer-link {
+            font-size: 0.9rem;
+            color: #ccc;
+            margin: 0.5rem 0;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: #20B2AA;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .social-icon {
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .social-icon:hover {
+            transform: scale(1.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+            
+            .nav-title {
+                font-size: 1.4rem;
+            }
+            
+            .record-item {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .record-info {
+                text-align: center;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .control-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-title {
+                display: none;
+            }
+            
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .content-wrapper {
+                padding: 0 1rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Modal styles for record details */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: #2c3e50;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+        }
+
+        .close:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo-wrapper">
+                <div class="logo">SECURA</div>
+                <h1 class="nav-title">Secure Electronic Health Records</h1>
+            </div>
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="goToUpload()">Upload Records</button>
+                <button class="nav-btn" onclick="handleLogout()">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="content-wrapper">
+            <h1 class="title">Record Viewer</h1>
+            
+            <!-- Records Summary -->
+            <div class="records-summary" id="recordsSummary">
+                <span id="recordsCount">Loading records...</span>
+            </div>
+            
+            <!-- Search -->
+            <div class="search-container" id="searchContainer" style="display: none;">
+                <input type="text" class="search-input" id="searchInput" placeholder="Search records by filename...">
+            </div>
+            
+            <!-- Empty State (when no records) -->
+            <div class="empty-state" id="emptyState">
+                <p class="empty-message">
+                    No records found. 
+                    <span class="upload-link" onclick="goToUpload()">Upload some files</span> 
+                    to see them here.
+                </p>
+            </div>
+            
+            <!-- Records Section (when records exist) -->
+            <div class="records-section" id="recordsSection">
+                <div class="records-list" id="recordsList">
+                    <!-- Records will be dynamically added here -->
+                </div>
+            </div>
+            
+            <!-- Control Buttons -->
+            <div class="controls">
+                <button class="control-btn" onclick="refreshRecords()">Refresh Records</button>
+                <button class="control-btn secondary" onclick="clearAllRecords()">Clear All Records</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for record details -->
+    <div id="recordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 style="margin-bottom: 1rem;">Record Details</h2>
+            <div id="modalContent">
+                <!-- Record details will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3 class="footer-title">Contact Information</h3>
+                <p class="footer-text">Address: 123 Street, City, Country</p>
+                <p class="footer-text">Phone: +123 456 7890</p>
+                <p class="footer-text">Email: example@company.com</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3 class="footer-title">Useful Links</h3>
+                <p class="footer-link">About Us</p>
+                <p class="footer-link">Services</p>
+                <p class="footer-link">FAQs</p>
+                <p class="footer-link">Privacy Policy</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3 class="footer-title">Other Links</h3>
+                <p class="footer-link">Security Partners</p>
+                <p class="footer-link">Medical Donors</p>
+                <p class="footer-link">Sponsors</p>
+                <p class="footer-link">Careers</p>
+                <p class="footer-link">Board Members Information</p>
+            </div>
+            
+            <div class="social-icons">
+                <div class="social-icon">📷</div>
+                <div class="social-icon">👤</div>
+                <div class="social-icon">💼</div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Medical Records Viewer Manager
+        class MedicalRecordsViewer {
+            constructor() {
+                this.storageKey = 'medicalRecords';
+                this.records = [];
+                this.filteredRecords = [];
+                this.init();
+            }
+
+            init() {
+                this.loadRecords();
+                this.setupEventListeners();
+                this.updateDisplay();
+                
+                // Auto-refresh every 30 seconds to catch new uploads
+                setInterval(() => {
+                    this.loadRecords();
+                    this.updateDisplay();
+                }, 30000);
+            }
+
+            setupEventListeners() {
+                // Search functionality
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) {
+                    searchInput.addEventListener('input', (e) => {
+                        this.filterRecords(e.target.value);
+                    });
+                }
+
+                // Close modal when clicking outside
+                window.addEventListener('click', (e) => {
+                    const modal = document.getElementById('recordModal');
+                    if (e.target === modal) {
+                        this.closeModal();
+                    }
+                });
+            }
+
+            loadRecords() {
+                try {
+                    const storedRecords = localStorage.getItem(this.storageKey);
+                    this.records = storedRecords ? JSON.parse(storedRecords) : [];
+                    this.filteredRecords = [...this.records];
+                    console.log('Loaded records:', this.records);
+                } catch (error) {
+                    console.error('Error loading records:', error);
+                    this.records = [];
+                    this.filteredRecords = [];
+                }
+            }
+
+            filterRecords(searchTerm) {
+                if (!searchTerm.trim()) {
+                    this.filteredRecords = [...this.records];
+                } else {
+                    this.filteredRecords = this.records.filter(record =>
+                        record.fileName.toLowerCase().includes(searchTerm.toLowerCase())
+                    );
+                }
+                this.renderRecords();
+            }
+
+            updateDisplay() {
+                const emptyState = document.getElementById('emptyState');
+                const recordsSection = document.getElementById('recordsSection');
+                const searchContainer = document.getElementById('searchContainer');
+                const recordsSummary = document.getElementById('recordsCount');
+
+                // Update summary
+                if (this.records.length === 0) {
+                    recordsSummary.textContent = 'No records found';
+                } else {
+                    recordsSummary.textContent = `Total Records: ${this.records.length}`;
+                }
+
+                if (this.records.length === 0) {
+                    emptyState.classList.remove('hidden');
+                    recordsSection.classList.remove('show');
+                    searchContainer.style.display = 'none';
+                } else {
+                    emptyState.classList.add('hidden');
+                    recordsSection.classList.add('show');
+                    searchContainer.style.display = 'block';
+                    this.renderRecords();
+                }
+            }
+
+            renderRecords() {
+                const recordsList = document.getElementById('recordsList');
+                recordsList.innerHTML = '';
+
+                if (this.filteredRecords.length === 0 && document.getElementById('searchInput').value.trim()) {
+                    recordsList.innerHTML = '<p style="text-align: center; color: #ccc; padding: 2rem;">No records match your search.</p>';
+                    return;
+                }
+
+                this.filteredRecords.forEach((record, index) => {
+                    const recordItem = document.createElement('div');
+                    recordItem.className = 'record-item';
+                    recordItem.style.animationDelay = `${index * 0.1}s`;
+
+                    recordItem.innerHTML = `
+                        <div class="record-info">
+                            <div class="record-number">Record #${index + 1}</div>
+                            <div class="record-details">File: ${record.fileName}</div>
+                            <div class="record-details">Size: ${this.formatFileSize(record.fileSize)}</div>
+                            <div class="record-date">Uploaded: ${this.formatDate(record.uploadDate)}</div>
+                        </div>
+                        <div class="record-actions">
+                            <button class="action-btn" onclick="recordsViewer.viewRecord('${record.id}')">View</button>
+                            <button class="action-btn delete" onclick="recordsViewer.deleteRecord('${record.id}')">Delete</button>
+                        </div>
+                    `;
+
+                    recordsList.appendChild(recordItem);
+                });
+            }
+
+            viewRecord(recordId) {
+                const record = this.records.find(r => r.id == recordId);
+                if (!record) {
+                    alert('Record not found!');
+                    return;
+                }
+
+                const modal = document.getElementById('recordModal');
+                const modalContent = document.getElementById('modalContent');
+
+                modalContent.innerHTML = `
+                    <div style="text-align: left;">
+                        <p><strong>File Name:</strong> ${record.fileName}</p>
+                        <p><strong>File Size:</strong> ${this.formatFileSize(record.fileSize)}</p>
+                        <p><strong>File Type:</strong> ${record.fileType}</p>
+                        <p><strong>Upload Date:</strong> ${this.formatDate(record.uploadDate)}</p>
+                        <p><strong>Status:</strong> ${record.status || 'Uploaded'}</p>
+                        <p><strong>Record ID:</strong> ${record.id}</p>
+                        <br>
+                        <p style="color: #ccc; font-size: 0.9rem;">
+                            <em>Note: In a real application, this would display the actual medical record content or provide a download link.</em>
+                        </p>
+                    </div>
+                `;
+
+                modal.style.display = 'block';
+            }
+
+            deleteRecord(recordId) {
+                if (!confirm('Are you sure you want to delete this record? This action cannot be undone.')) {
+                    return;
+                }
+
+                try {
+                    this.records = this.records.filter(r => r.id != recordId);
+                    localStorage.setItem(this.storageKey, JSON.stringify(this.records));
+                    this.filteredRecords = [...this.records];
+                    this.updateDisplay();
+                    
+                    // Show success message
+                    this.showMessage('Record deleted successfully!', 'success');
+                } catch (error) {
+                    console.error('Error deleting record:', error);
+                    alert('Error deleting record. Please try again.');
+                }
+            }
+
+            clearAllRecords() {
+                if (!confirm('Are you sure you want to delete ALL records? This action cannot be undone.')) {
+                    return;
+                }
+
+                try {
+                    localStorage.removeItem(this.storageKey);
+                    this.records = [];
+                    this.filteredRecords = [];
+                    this.updateDisplay();
+                    
+                    // Show success message
+                    this.showMessage('All records cleared successfully!', 'success');
+                } catch (error) {
+                    console.error('Error clearing records:', error);
+                    alert('Error clearing records. Please try again.');
+                }
+            }
+
+            refreshRecords() {
+                const button = event.target;
+                const originalText = button.textContent;
+                
+                button.innerHTML = '<span class="loading"></span> Refreshing...';
+                button.disabled = true;
+
+                // Simulate refresh delay
+                setTimeout(() => {
+                    this.loadRecords();
+                    this.updateDisplay();
+                    
+                    button.textContent = originalText;
+                    button.disabled = false;
+                    
+                    this.showMessage('Records refreshed!', 'success');
+                }, 1000);
+            }
+
+            closeModal() {
+                const modal = document.getElementById('recordModal');
+                modal.style.display = 'none';
+            }
+
+            showMessage(message, type = 'info') {
+                // Create a temporary message element
+                const messageEl = document.createElement('div');
+                messageEl.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 1rem 2rem;
+                    border-radius: 5px;
+                    color: white;
+                    z-index: 3000;
+                    animation: slideInRight 0.3s ease-out;
+                    background: ${type === 'success' ? '#27ae60' : type === 'error' ? '#e74c3c' : '#3498db'};
+                `;
+                messageEl.textContent = message;
+
+                document.body.appendChild(messageEl);
+
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    messageEl.style.animation = 'slideOutRight 0.3s ease-in';
+                    setTimeout(() => {
+                        if (messageEl.parentNode) {
+                            messageEl.parentNode.removeChild(messageEl);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+
+            formatDate(dateString) {
+                const date = new Date(dateString);
+                const options = {
+                    weekday: 'short',
+                    year: 'numeric',
+                    month: 'short',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    timeZoneName: 'short'
+                };
+
+                return date.toLocaleString('en-US', options);
+            }
+
+            formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            // Public methods for external access
+            getRecords() {
+                return [...this.records];
+            }
+
+            getRecordCount() {
+                return this.records.length;
+            }
+
+            exportRecords() {
+                // Export records as JSON for backup
+                const dataStr = JSON.stringify(this.records, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(dataBlob);
+                link.download = 'medical_records_backup.json';
+                link.click();
+            }
+        }
+
+        // Global functions
+        function goToUpload() {
+            // In a real application, you would navigate to the upload page
+            window.open('patient_past_record.html', '_blank');
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // In a real application, you would:
+                // - Clear session data
+                // - Redirect to login page
+                // - Call logout API
+                alert('Logging out...');
+                // window.location.href = 'login_screen.html';
+            }
+        }
+
+        function refreshRecords() {
+            recordsViewer.refreshRecords();
+        }
+
+        function clearAllRecords() {
+            recordsViewer.clearAllRecords();
+        }
+
+        function closeModal() {
+            recordsViewer.closeModal();
+        }
+
+        // Add CSS animations for messages
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize the records viewer when DOM is loaded
+        let recordsViewer;
+        document.addEventListener('DOMContentLoaded', function() {
+            recordsViewer = new MedicalRecordsViewer();
+            
+            // Make it globally accessible
+            window.recordsViewer = recordsViewer;
+        });
+
+        // Listen for storage changes (when records are added from another tab)
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'medicalRecords') {
+                recordsViewer.loadRecords();
+                recordsViewer.updateDisplay();
+                recordsViewer.showMessage('Records updated!', 'info');
+            }
+        });
+    </script>
+</body>
+</html>

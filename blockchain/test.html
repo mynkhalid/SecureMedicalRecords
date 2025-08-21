@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Diagnostic Test</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f4f7f6; color: #333; max-width: 800px; margin: 20px auto; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h1, h2 { color: #0056b3; border-bottom: 2px solid #0056b3; padding-bottom: 10px; }
+        .container { background-color: #fff; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        input[type="text"], input[type="number"] { width: calc(100% - 22px); padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button { background-color: #007bff; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #0056b3; }
+        #response, #getPatientResponse { margin-top: 15px; padding: 15px; border-radius: 4px; background-color: #e9ecef; white-space: pre-wrap; word-wrap: break-word; font-family: monospace; }
+        #response, #getDoctorResponse { margin-top: 15px; padding: 15px; border-radius: 4px; background-color: #e9ecef; white-space: pre-wrap; word-wrap: break-word; font-family: monospace; }
+        .success { border-left: 5px solid #28a745; }
+        .error { border-left: 5px solid #dc3545; }
+    </style>
+</head>
+<body>
+
+    <h1>Blockchain Diagnostics Test Interface</h1>
+
+    <div class="container">
+        <h2>Create a New Diagnostic Record</h2>
+        <form id="createForm">
+            <input type="number" id="patientId" placeholder="Patient ID (e.g., 101)" required>
+            <input type="number" id="doctorId" placeholder="Doctor ID (e.g., 201)" required>
+            <input type="text" id="diagnosis" placeholder="Diagnosis (e.g., Hypertension)" required>
+            <input type="text" id="treatment" placeholder="Treatment (e.g., Lisinopril)" required>
+            <input type="text" id="notes" placeholder="Notes (e.g., Monitor blood pressure)">
+            <button type="submit">Create Record</button>
+        </form>
+        <div id="response">API Response will appear here...</div>
+    </div>
+
+    <div class="container">
+        <h2>Get Diagnostics for a Patient</h2>
+        <form id="getPatientForm">
+            <input type="number" id="getPatientId" placeholder="Enter Patient ID to retrieve records" required>
+            <button type="submit">Get Records</button>
+        </form>
+        <div id="getPatientResponse">Retrieved records will appear here...</div>
+    </div>
+
+    <div class="container">
+        <h2>Get Diagnostics by Doctor</h2>
+        <form id="getDoctorForm">
+            <input type="number" id="getDoctorId" placeholder="Enter Doctor ID to retrieve records" required>
+            <button type="submit">Get Doctor's Records</button>
+        </form>
+        <div id="getDoctorResponse">Retrieved records will appear here...</div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3002/api/diagnostics';
+
+        // Handle the "Create Diagnostic" form submission
+        document.getElementById('createForm').addEventListener('submit', async function (event) {
+            event.preventDefault(); // Prevent the default form submission
+
+            const responseDiv = document.getElementById('response');
+            responseDiv.textContent = 'Sending transaction to the blockchain... Please wait.';
+            responseDiv.className = '';
+
+            const data = {
+                patientId: parseInt(document.getElementById('patientId').value),
+                doctorId: parseInt(document.getElementById('doctorId').value),
+                diagnosis: document.getElementById('diagnosis').value,
+                treatment: document.getElementById('treatment').value,
+                notes: document.getElementById('notes').value
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || 'An unknown error occurred.');
+                }
+
+                responseDiv.textContent = `Success!\n\n${JSON.stringify(result, null, 2)}`;
+                responseDiv.classList.add('success');
+
+            } catch (error) {
+                responseDiv.textContent = `Error: ${error.message}`;
+                responseDiv.classList.add('error');
+            }
+        });
+
+        // Handle the "Get Diagnostics" form submission
+        document.getElementById('getPatientForm').addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const responseDiv = document.getElementById('getPatientResponse');
+            responseDiv.textContent = 'Fetching records...';
+            responseDiv.className = '';
+            
+            const patientId = document.getElementById('getPatientId').value;
+            if (!patientId) {
+                responseDiv.textContent = 'Please enter a Patient ID.';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/by-patient/${patientId}`);
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || 'An unknown error occurred.');
+                }
+                
+                if (result.length === 0) {
+                     responseDiv.textContent = 'No records found for this patient.';
+                } else {
+                     responseDiv.textContent = JSON.stringify(result, null, 2);
+                }
+                responseDiv.classList.add('success');
+
+            } catch (error) {
+                responseDiv.textContent = `Error: ${error.message}`;
+                responseDiv.classList.add('error');
+            }
+        
+        });
+
+        document.getElementById('getDoctorForm').addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const responseDiv = document.getElementById('getDoctorResponse');
+            responseDiv.textContent = 'Fetching records...';
+            responseDiv.className = '';
+            
+            const doctorId = document.getElementById('getDoctorId').value;
+            if (!doctorId) {
+                responseDiv.textContent = 'Please enter a Doctor ID.';
+                return;
+            }
+
+            try {
+                // Note the new URL structure
+                const response = await fetch(`${API_URL}/by-doctor/${doctorId}`);
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || 'An unknown error occurred.');
+                }
+                
+                if (result.length === 0) {
+                    responseDiv.textContent = 'No records found for this doctor.';
+                } else {
+                    responseDiv.textContent = JSON.stringify(result, null, 2);
+                }
+                responseDiv.classList.add('success');
+
+            } catch (error) {
+                responseDiv.textContent = `Error: ${error.message}`;
+                responseDiv.classList.add('error');
+            }
+        });
+    </script>
+
+</body>
+</html>

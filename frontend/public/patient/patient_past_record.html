@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Records - Secure Electronic Health Records</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-image: linear-gradient(180deg, #415A80 0%, #AEE5D1 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: rgba(65, 90, 128, 0.9);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #AEE5D1;
+            letter-spacing: 1px;
+        }
+
+        .nav-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: white;
+            margin-left: 2rem;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: rgba(174, 229, 209, 0.2);
+            border: 1px solid rgba(174, 229, 209, 0.5);
+            color: #AEE5D1;
+            padding: 0.5rem 1.5rem;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-btn:hover {
+            background: rgba(174, 229, 209, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        main {
+            padding: 4rem 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        .upload-card {
+            background: rgba(65, 90, 128, 0.9);
+            border-radius: 20px;
+            padding: 4rem 3rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .upload-title {
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 3rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .file-input-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .custom-file-input {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .custom-file-input input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .custom-file-label {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .custom-file-label:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(174, 229, 209, 0.5);
+        }
+
+        .file-chosen {
+            color: #AEE5D1;
+            font-weight: 600;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-submit {
+            background: #20B2AA;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #1a9b94;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(32, 178, 170, 0.3);
+        }
+
+        .btn-cancel {
+            background: #20B2AA;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background: #1a9b94;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(32, 178, 170, 0.3);
+        }
+
+        /* Progress indicator */
+        .upload-progress {
+            display: none;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: #20B2AA;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .upload-status {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #AEE5D1;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .upload-card {
+                margin: 1rem;
+                padding: 3rem 2rem;
+            }
+
+            .upload-title {
+                font-size: 2rem;
+            }
+
+            .nav-title {
+                font-size: 1.4rem;
+                margin-left: 1rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .button-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-title {
+                display: none;
+            }
+
+            .upload-card {
+                padding: 2rem 1.5rem;
+            }
+        }
+
+        /* Animation */
+        .upload-card {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div style="display: flex; align-items: center;">
+                    <div class="logo">SECURA</div>
+                    <h1 class="nav-title">Secure Electronic Health Records</h1>
+                </div>
+                <div class="nav-buttons">
+                    <button class="nav-btn" onclick="viewRecords()">View Records</button>
+                    <a href="login_screen.html" class="nav-btn">Logout</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="upload-card">
+            <h1 class="upload-title">Upload your Past Records</h1>
+            
+            <form class="upload-form" id="uploadForm">
+                <div class="custom-file-input">
+                    <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple>
+                    <label for="fileInput" class="custom-file-label">
+                        <span id="fileName">Choose file(s)</span>
+                        <span style="float: right; color: #ccc;" id="fileStatus">No file chosen</span>
+                    </label>
+                </div>
+
+                <div class="upload-progress" id="uploadProgress">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                
+                <div class="upload-status" id="uploadStatus"></div>
+                
+                <div class="button-container">
+                    <button type="submit" class="btn btn-submit" id="submitBtn">Submit</button>
+                    <button type="button" class="btn btn-cancel" id="cancelBtn">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        // Medical Records Manager
+        class MedicalRecordsManager {
+            constructor() {
+                this.storageKey = 'medicalRecords';
+                this.init();
+            }
+
+            init() {
+                // Initialize storage if it doesn't exist
+                if (!this.getRecords()) {
+                    this.saveRecords([]);
+                }
+            }
+
+            getRecords() {
+                try {
+                    const records = JSON.parse(localStorage.getItem(this.storageKey)) || [];
+                    return records;
+                } catch (error) {
+                    console.error('Error getting records:', error);
+                    return [];
+                }
+            }
+
+            saveRecords(records) {
+                try {
+                    localStorage.setItem(this.storageKey, JSON.stringify(records));
+                    return true;
+                } catch (error) {
+                    console.error('Error saving records:', error);
+                    return false;
+                }
+            }
+
+            addRecord(fileData, fileContent = null) {
+                const records = this.getRecords();
+                const newRecord = {
+                    id: Date.now() + Math.random(), // Unique ID
+                    fileName: fileData.name,
+                    fileSize: fileData.size,
+                    fileType: fileData.type,
+                    uploadDate: new Date().toISOString(),
+                    fileContent: fileContent, // Base64 encoded content for small files
+                    status: 'uploaded'
+                };
+
+                records.push(newRecord);
+                return this.saveRecords(records) ? newRecord : null;
+            }
+
+            removeRecord(recordId) {
+                const records = this.getRecords();
+                const filteredRecords = records.filter(record => record.id !== recordId);
+                return this.saveRecords(filteredRecords);
+            }
+
+            getRecordCount() {
+                return this.getRecords().length;
+            }
+        }
+
+        // Initialize the records manager
+        const recordsManager = new MedicalRecordsManager();
+
+        // File input handling
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const files = e.target.files;
+            const fileStatus = document.getElementById('fileStatus');
+            const fileName = document.getElementById('fileName');
+
+            if (files.length === 0) {
+                fileName.textContent = 'Choose file(s)';
+                fileStatus.textContent = 'No file chosen';
+                fileStatus.className = '';
+            } else if (files.length === 1) {
+                fileName.textContent = 'Choose file(s)';
+                fileStatus.textContent = files[0].name;
+                fileStatus.className = 'file-chosen';
+            } else {
+                fileName.textContent = 'Choose file(s)';
+                fileStatus.textContent = `${files.length} files selected`;
+                fileStatus.className = 'file-chosen';
+            }
+        });
+
+        // Form submission
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('fileInput');
+            const files = fileInput.files;
+            
+            if (files.length === 0) {
+                alert('Please select at least one file to upload.');
+                return;
+            }
+
+            // Show progress
+            const progressContainer = document.getElementById('uploadProgress');
+            const progressBar = document.getElementById('progressBar');
+            const uploadStatus = document.getElementById('uploadStatus');
+            const submitBtn = document.getElementById('submitBtn');
+
+            progressContainer.style.display = 'block';
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Uploading...';
+
+            try {
+                let uploadedCount = 0;
+                const totalFiles = files.length;
+
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    
+                    // Update status
+                    uploadStatus.textContent = `Uploading ${file.name}...`;
+                    
+                    // Simulate upload process (in real app, this would be API call)
+                    await simulateFileUpload(file, (progress) => {
+                        const overallProgress = ((uploadedCount + progress / 100) / totalFiles) * 100;
+                        progressBar.style.width = overallProgress + '%';
+                    });
+
+                    // Add to records
+                    const newRecord = recordsManager.addRecord(file);
+                    if (newRecord) {
+                        uploadedCount++;
+                        console.log('Record added:', newRecord);
+                    }
+                }
+
+                // Upload complete
+                progressBar.style.width = '100%';
+                uploadStatus.textContent = `Successfully uploaded ${uploadedCount} file(s)!`;
+                
+                // Reset form after delay
+                setTimeout(() => {
+                    resetForm();
+                    alert(`Successfully uploaded ${uploadedCount} file(s)!\n\nYou can now view your records in the Record Viewer.`);
+                }, 1000);
+
+            } catch (error) {
+                console.error('Upload error:', error);
+                uploadStatus.textContent = 'Upload failed. Please try again.';
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit';
+            }
+        });
+
+        // Cancel button
+        document.getElementById('cancelBtn').addEventListener('click', function() {
+            resetForm();
+        });
+
+        // Reset form function
+        function resetForm() {
+            const fileInput = document.getElementById('fileInput');
+            const fileName = document.getElementById('fileName');
+            const fileStatus = document.getElementById('fileStatus');
+            const progressContainer = document.getElementById('uploadProgress');
+            const progressBar = document.getElementById('progressBar');
+            const uploadStatus = document.getElementById('uploadStatus');
+            const submitBtn = document.getElementById('submitBtn');
+
+            fileInput.value = '';
+            fileName.textContent = 'Choose file(s)';
+            fileStatus.textContent = 'No file chosen';
+            fileStatus.className = '';
+            progressContainer.style.display = 'none';
+            progressBar.style.width = '0%';
+            uploadStatus.textContent = '';
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit';
+        }
+
+        // Simulate file upload (replace with actual API call)
+        function simulateFileUpload(file, progressCallback) {
+            return new Promise((resolve) => {
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 30;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(interval);
+                        resolve();
+                    }
+                    progressCallback(progress);
+                }, 200 + Math.random() * 300);
+            });
+        }
+
+        // View records function
+        function viewRecords() {
+            // In a real application, you would navigate to the view records page
+            // For this demo, we'll open it in a new window/tab
+            window.open('patient_view_record.html', '_blank');
+        }
+
+        // Display current record count on page load
+        window.addEventListener('load', function() {
+            const recordCount = recordsManager.getRecordCount();
+            if (recordCount > 0) {
+                console.log(`You have ${recordCount} medical record(s) stored.`);
+            }
+        });
+
+        // Export records manager for external access
+        window.MedicalRecordsManager = recordsManager;
+    </script>
+</body>
+</html>

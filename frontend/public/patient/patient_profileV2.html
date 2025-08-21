@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Profile - Secure Electronic Health Records</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{
+      font-family:Arial,sans-serif;
+      background:linear-gradient(180deg,#415A80 0%,#AEE5D1 100%);
+      color:#fff;min-height:100vh;
+    }
+    header{
+      background:rgba(65,90,128,.9);
+      padding:1rem 0;
+      position:sticky;top:0;z-index:1000;
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(255,255,255,.1);
+    }
+    .container{
+      max-width:1200px;margin:0 auto;padding:0 2rem;
+      display:flex;justify-content:space-between;align-items:center;
+    }
+    .logo{font-size:1.8rem;font-weight:bold;color:#AEE5D1;letter-spacing:1px}
+    .logout-btn{
+      background:rgba(174,229,209,.2);
+      border:1px solid rgba(174,229,209,.5);
+      color:#AEE5D1;padding:.5rem 1.5rem;border-radius:5px;
+      text-decoration:none;transition:all .3s;cursor:pointer;
+    }
+    .logout-btn:hover{background:rgba(174,229,209,.3);transform:translateY(-2px)}
+    main{
+      display:flex;justify-content:center;align-items:center;
+      min-height:80vh;padding:4rem 0;
+    }
+    .profile-card{
+      background:rgba(65,90,128,.9);border-radius:20px;padding:3rem;
+      box-shadow:0 20px 40px rgba(0,0,0,.3);
+      backdrop-filter:blur(15px);border:1px solid rgba(255,255,255,.1);
+      max-width:500px;width:100%;text-align:center;
+      animation:fadeInUp .6s ease-out;
+    }
+    @keyframes fadeInUp{
+      from{opacity:0;transform:translateY(30px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+    .profile-title{font-size:2.5rem;font-weight:600;margin-bottom:2rem}
+    .profile-field{
+      display:flex;justify-content:space-between;
+      align-items:center;margin-bottom:1.5rem;
+      padding:.5rem 0;border-bottom:1px solid rgba(255,255,255,.1);
+    }
+    .field-label{font-size:1.1rem;font-weight:500;color:#e2e8f0}
+    .field-value{font-size:1.1rem;font-weight:600;color:#FFD700}
+    .close-btn{
+      background:rgba(174,229,209,.2);border:1px solid rgba(174,229,209,.5);
+      color:#fff;padding:.8rem 2rem;border-radius:10px;font-size:1rem;
+      cursor:pointer;transition:all .3s;margin-top:1rem;text-decoration:none;
+      display:inline-block;
+    }
+    .close-btn:hover{background:rgba(174,229,209,.3);transform:translateY(-2px)}
+    .loading{
+      text-align:center;color:#AEE5D1;font-style:italic;
+    }
+    .error{
+      color:#ff6b6b;background:rgba(255,107,107,.1);
+      padding:1rem;border-radius:10px;margin:1rem 0;
+      border:1px solid rgba(255,107,107,.3);
+    }
+    @media(max-width:768px){
+      .profile-card{margin:1rem;padding:2rem}
+      .profile-title{font-size:2rem}
+      .field-label,.field-value{font-size:1rem}
+    }
+    @media(max-width:480px){
+      .nav-title{display:none}
+      .profile-field{flex-direction:column;align-items:flex-start;gap:.5rem}
+      .field-value{align-self:flex-end}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div style="display:flex;align-items:center">
+        <div class="logo">SECURA</div>
+        <h1 class="nav-title">Secure Electronic Health Records</h1>
+      </div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="profile-card">
+      <h1 class="profile-title">Profile</h1>
+
+      <div id="loading" class="loading" style="display:none;">
+        Loading profile data...
+      </div>
+
+      <div id="error" class="error" style="display:none;"></div>
+
+      <div class="profile-info" id="profile-info" style="display:none;">
+        <div class="profile-field">
+          <span class="field-label">Name :</span>
+          <span class="field-value" id="name"></span>
+        </div>
+        <div class="profile-field">
+          <span class="field-label">Date of Birth :</span>
+          <span class="field-value" id="date_of_birth"></span>
+        </div>
+        <div class="profile-field">
+          <span class="field-label">Gender :</span>
+          <span class="field-value" id="gender"></span>
+        </div>
+        <div class="profile-field">
+          <span class="field-label">Blood Group :</span>
+          <span class="field-value" id="blood_type"></span>
+        </div>
+        <div class="profile-field">
+          <span class="field-label">Address :</span>
+          <span class="field-value" id="address"></span>
+        </div>
+        <div class="profile-field">
+          <span class="field-label">Email-Id :</span>
+          <span class="field-value" id="email"></span>
+        </div>
+        <div class="profile-field">
+          <span class="field-label">Phone :</span>
+          <span class="field-value" id="phone"></span>
+        </div>
+        <div class="profile-field">
+          <span class="field-label">Wallet Address :</span>
+          <span class="field-value" id="wallet_address"></span>
+        </div>
+      </div>
+
+      <a href="patient_dashboard.html" class="close-btn">Close</a>
+    </div>
+  </main>
+
+  <script>
+    const API_BASE_URL = 'http://localhost:3000/api';
+
+    function showError(message) {
+      const errorDiv = document.getElementById('error');
+      errorDiv.textContent = message;
+      errorDiv.style.display = 'block';
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('profile-info').style.display = 'none';
+    }
+
+    function showLoading(show = true) {
+      document.getElementById('loading').style.display = show ? 'block' : 'none';
+      if (show) {
+        document.getElementById('error').style.display = 'none';
+        document.getElementById('profile-info').style.display = 'none';
+      }
+    }
+
+    function displayProfile(data) {
+      document.getElementById("name").textContent = data.name || "-";
+      document.getElementById("date_of_birth").textContent = data.date_of_birth || "-";
+      document.getElementById("gender").textContent = data.gender || "-";
+      document.getElementById("blood_type").textContent = (data.blood_type || "-").toUpperCase();
+      document.getElementById("address").textContent = data.address || "-";
+      document.getElementById("email").textContent = data.email || "-";
+      document.getElementById("phone").textContent = data.phone || "-";
+      document.getElementById("wallet_address").textContent = data.wallet_address || "-";
+      
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('error').style.display = 'none';
+      document.getElementById('profile-info').style.display = 'block';
+    }
+
+    function loadProfile() {
+      showLoading(true);
+
+      const loggedInUser = localStorage.getItem("loggedInUser");
+      if (loggedInUser) {
+        try {
+          const data = JSON.parse(loggedInUser);
+          // Assuming the data in localStorage is complete, we display it directly
+          displayProfile(data);
+        } catch (e) {
+          console.error('Error parsing local data:', e);
+          showError("Error loading profile data. Please log in again.");
+          setTimeout(() => {
+            window.location.href = "patient_login.html";
+          }, 3000);
+        }
+      } else {
+        showError("No profile data found. Please login first.");
+        setTimeout(() => {
+          window.location.href = "patient_login.html";
+        }, 3000);
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('loggedInUser');
+      window.location.href = 'login_screen.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', loadProfile);
+  </script>
+</body>
+</html>
